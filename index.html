@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>TalkTap Admin Login</title>
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+
+<style>
+
+/* =========================================
+   RESET
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+/* =========================================
+   ROOT
+========================================= */
+
+:root {
+
+    --bg: #050507;
+
+    --card: rgba(17, 17, 23, 0.84);
+
+    --border: rgba(255, 255, 255, 0.09);
+
+    --white: #ffffff;
+
+    --muted: #92929d;
+
+    --pink: #ff2d75;
+
+    --pink-light: #ff4f91;
+
+    --purple: #8b5cf6;
+
+    --error: #ff5c83;
+
+}
+
+
+/* =========================================
+   BODY
+========================================= */
+
+body {
+
+    min-height: 100vh;
+
+    font-family: "Inter", sans-serif;
+
+    background: var(--bg);
+
+    color: var(--white);
+
+    overflow: hidden;
+
+}
+
+
+/* =========================================
+   BACKGROUND
+========================================= */
+
+.background {
+
+    position: fixed;
+
+    inset: 0;
+
+    overflow: hidden;
+
+    background:
+
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(255, 45, 117, 0.12),
+            transparent 38%
+        ),
+
+        radial-gradient(
+            circle at 100% 100%,
+            rgba(139, 92, 246, 0.10),
+            transparent 35%
+        ),
+
+        #050507;
+
+}
+
+
+/* =========================================
+   BACKGROUND GLOW
+========================================= */
+
+.glow {
+
+    position: absolute;
+
+    width: 450px;
+
+    height: 450px;
+
+    border-radius: 50%;
+
+    filter: blur(120px);
+
+    opacity: 0.22;
+
+    pointer-events: none;
+
+}
+
+
+.glow-1 {
+
+    background: #ff2d75;
+
+    top: -250px;
+
+    left: -180px;
+
+}
+
+
+.glow-2 {
+
+    background: #7c3aed;
+
+    right: -200px;
+
+    bottom: -250px;
+
+}
+
+
+.glow-3 {
+
+    background: #ec4899;
+
+    left: 40%;
+
+    top: 45%;
+
+    opacity: 0.06;
+
+}
+
+
+/* =========================================
+   LOGIN CONTAINER
+========================================= */
+
+.login-container {
+
+    min-height: 100vh;
+
+    width: 100%;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 20px;
+
+    position: relative;
+
+    z-index: 2;
+
+}
+
+
+/* =========================================
+   LOGIN CARD
+========================================= */
+
+.login-card {
+
+    width: 100%;
+
+    max-width: 430px;
+
+    padding: 42px 38px 30px;
+
+    background: var(--card);
+
+    border: 1px solid var(--border);
+
+    border-radius: 28px;
+
+    backdrop-filter: blur(28px);
+
+    -webkit-backdrop-filter: blur(28px);
+
+    box-shadow:
+
+        0 35px 90px
+        rgba(0, 0, 0, 0.60),
+
+        inset 0 1px 0
+        rgba(255, 255, 255, 0.05);
+
+    animation: cardEnter 0.7s ease forwards;
+
+}
+
+
+/* =========================================
+   CARD ANIMATION
+========================================= */
+
+@keyframes cardEnter {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(30px)
+            scale(0.96);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+
+    }
+
+}
+
+
+/* =========================================
+   LOGO
+========================================= */
+
+.logo-container {
+
+    display: flex;
+
+    justify-content: center;
+
+    margin-bottom: 17px;
+
+}
+
+
+.logo {
+
+    width: 70px;
+
+    height: 70px;
+
+    border-radius: 22px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 22px;
+
+    font-weight: 800;
+
+    letter-spacing: -1px;
+
+    background:
+
+        linear-gradient(
+            135deg,
+            #ff2d75 0%,
+            #ff4f91 45%,
+            #8b5cf6 100%
+        );
+
+    box-shadow:
+
+        0 15px 40px
+        rgba(255, 45, 117, 0.30);
+
+    transform: rotate(-5deg);
+
+}
+
+
+/* =========================================
+   BRAND
+========================================= */
+
+.brand {
+
+    text-align: center;
+
+}
+
+
+.brand h1 {
+
+    font-size: 31px;
+
+    font-weight: 800;
+
+    letter-spacing: -1.2px;
+
+}
+
+
+.brand h1 span {
+
+    color: var(--pink);
+
+}
+
+
+.brand-subtitle {
+
+    margin-top: 6px;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 4px;
+
+    color: var(--muted);
+
+}
+
+
+/* =========================================
+   WELCOME
+========================================= */
+
+.welcome {
+
+    text-align: center;
+
+    margin-top: 35px;
+
+    margin-bottom: 28px;
+
+}
+
+
+.welcome h2 {
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    margin-bottom: 8px;
+
+}
+
+
+.welcome p {
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+    color: var(--muted);
+
+}
+
+
+/* =========================================
+   INPUT GROUP
+========================================= */
+
+.input-group {
+
+    margin-bottom: 19px;
+
+}
+
+
+.input-group label {
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    color: #c8c8d0;
+
+}
+
+
+/* =========================================
+   INPUT BOX
+========================================= */
+
+.input-box {
+
+    width: 100%;
+
+    height: 56px;
+
+    display: flex;
+
+    align-items: center;
+
+    position: relative;
+
+    border-radius: 15px;
+
+    border: 1px solid
+        rgba(255, 255, 255, 0.08);
+
+    background:
+        rgba(255, 255, 255, 0.035);
+
+    transition:
+        border 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+
+}
+
+
+.input-box:focus-within {
+
+    border-color:
+        rgba(255, 45, 117, 0.70);
+
+    background:
+        rgba(255, 45, 117, 0.035);
+
+    box-shadow:
+
+        0 0 0 4px
+        rgba(255, 45, 117, 0.08);
+
+}
+
+
+/* =========================================
+   INPUT ICON
+========================================= */
+
+.input-icon {
+
+    width: 52px;
+
+    min-width: 52px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 17px;
+
+}
+
+
+/* =========================================
+   INPUT
+========================================= */
+
+.input-box input {
+
+    width: 100%;
+
+    height: 100%;
+
+    border: none;
+
+    outline: none;
+
+    background: transparent;
+
+    color: white;
+
+    font-family: "Inter", sans-serif;
+
+    font-size: 14px;
+
+    padding-right: 15px;
+
+}
+
+
+.input-box input::placeholder {
+
+    color: #5f606a;
+
+}
+
+
+/* =========================================
+   CODE INPUT
+========================================= */
+
+#adminCode {
+
+    letter-spacing: 5px;
+
+    font-weight: 600;
+
+}
+
+
+/* =========================================
+   SHOW CODE BUTTON
+========================================= */
+
+.show-code {
+
+    width: 50px;
+
+    height: 100%;
+
+    border: none;
+
+    outline: none;
+
+    background: transparent;
+
+    color: #777883;
+
+    cursor: pointer;
+
+    font-size: 16px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    transition: 0.2s;
+
+}
+
+
+.show-code:hover {
+
+    color: white;
+
+}
+
+
+/* =========================================
+   ERROR
+========================================= */
+
+.error-message {
+
+    min-height: 18px;
+
+    margin-bottom: 8px;
+
+    text-align: center;
+
+    color: var(--error);
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+}
+
+
+/* =========================================
+   SUCCESS MESSAGE
+========================================= */
+
+.success-message {
+
+    min-height: 18px;
+
+    margin-bottom: 8px;
+
+    text-align: center;
+
+    color: #5ee7a1;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+}
+
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.login-btn {
+
+    width: 100%;
+
+    height: 56px;
+
+    border: none;
+
+    outline: none;
+
+    border-radius: 15px;
+
+    cursor: pointer;
+
+    color: white;
+
+    font-family: "Inter", sans-serif;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    background:
+
+        linear-gradient(
+            135deg,
+            #ff2d75,
+            #e91e63,
+            #8b5cf6
+        );
+
+    box-shadow:
+
+        0 13px 32px
+        rgba(255, 45, 117, 0.24);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.2s ease;
+
+}
+
+
+.login-btn:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+
+        0 18px 40px
+        rgba(255, 45, 117, 0.34);
+
+}
+
+
+.login-btn:active {
+
+    transform: translateY(0);
+
+}
+
+
+.login-btn:disabled {
+
+    opacity: 0.70;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+}
+
+
+/* =========================================
+   LOADER
+========================================= */
+
+.loader {
+
+    display: none;
+
+    width: 20px;
+
+    height: 20px;
+
+    border-radius: 50%;
+
+    border:
+        2px solid
+        rgba(255, 255, 255, 0.35);
+
+    border-top-color: white;
+
+    animation:
+        loading 0.7s linear infinite;
+
+}
+
+
+@keyframes loading {
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+
+/* =========================================
+   SECURITY
+========================================= */
+
+.security {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 7px;
+
+    margin-top: 22px;
+
+    font-size: 11px;
+
+    color: #777883;
+
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.footer {
+
+    text-align: center;
+
+    margin-top: 24px;
+
+    font-size: 10px;
+
+    color: #50515a;
+
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+    body {
+
+        overflow-y: auto;
+
+    }
+
+
+    .login-container {
+
+        padding: 15px;
+
+    }
+
+
+    .login-card {
+
+        padding:
+            34px 22px 27px;
+
+        border-radius: 24px;
+
+    }
+
+
+    .logo {
+
+        width: 62px;
+
+        height: 62px;
+
+        border-radius: 20px;
+
+    }
+
+
+    .brand h1 {
+
+        font-size: 28px;
+
+    }
+
+
+    .welcome {
+
+        margin-top: 30px;
+
+        margin-bottom: 25px;
+
+    }
+
+
+    .welcome h2 {
+
+        font-size: 20px;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================
+     BACKGROUND
+========================================= -->
+
+<div class="background">
+
+    <div class="glow glow-1"></div>
+
+    <div class="glow glow-2"></div>
+
+    <div class="glow glow-3"></div>
+
+</div>
+
+
+
+<!-- =========================================
+     LOGIN CONTAINER
+========================================= -->
+
+<main class="login-container">
+
+
+    <section class="login-card">
+
+
+        <!-- LOGO -->
+
+        <div class="logo-container">
+
+            <div class="logo">
+
+                TT
+
+            </div>
+
+        </div>
+
+
+
+        <!-- BRAND -->
+
+        <div class="brand">
+
+            <h1>
+                Talk<span>Tap</span>
+            </h1>
+
+            <div class="brand-subtitle">
+                ADMIN PANEL
+            </div>
+
+        </div>
+
+
+
+        <!-- WELCOME -->
+
+        <div class="welcome">
+
+            <h2>
+                Welcome Back
+            </h2>
+
+            <p>
+                Sign in to manage your TalkTap platform
+            </p>
+
+        </div>
+
+
+
+        <!-- =====================================
+             LOGIN FORM
+        ====================================== -->
+
+        <form id="loginForm">
+
+
+            <!-- NAME -->
+
+            <div class="input-group">
+
+                <label for="adminName">
+                    Admin Name
+                </label>
+
+
+                <div class="input-box">
+
+                    <span class="input-icon">
+                        👤
+                    </span>
+
+
+                    <input
+                        type="text"
+                        id="adminName"
+                        placeholder="Enter your name"
+                        autocomplete="username"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+
+            <!-- CODE -->
+
+            <div class="input-group">
+
+                <label for="adminCode">
+                    6 Digit Access Code
+                </label>
+
+
+                <div class="input-box">
+
+                    <span class="input-icon">
+                        🔐
+                    </span>
+
+
+                    <input
+                        type="password"
+                        id="adminCode"
+                        placeholder="Enter 6 digit code"
+                        maxlength="6"
+                        inputmode="numeric"
+                        autocomplete="current-password"
+                        required
+                    >
+
+
+                    <button
+                        type="button"
+                        class="show-code"
+                        id="showCode"
+                        aria-label="Show code"
+                    >
+
+                        👁
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ERROR -->
+
+            <div
+                id="errorMessage"
+                class="error-message">
+            </div>
+
+
+
+            <!-- SUCCESS -->
+
+            <div
+                id="successMessage"
+                class="success-message">
+            </div>
+
+
+
+            <!-- LOGIN BUTTON -->
+
+            <button
+                type="submit"
+                class="login-btn"
+                id="loginBtn"
+            >
+
+                <span id="loginText">
+                    Login to Admin Panel
+                </span>
+
+
+                <span
+                    id="loader"
+                    class="loader">
+                </span>
+
+            </button>
+
+
+        </form>
+
+
+
+        <!-- SECURITY -->
+
+        <div class="security">
+
+            <span>
+                🔒
+            </span>
+
+            <span>
+                Secure Admin Access
+            </span>
+
+        </div>
+
+
+
+        <!-- FOOTER -->
+
+        <div class="footer">
+
+            © 2026 TalkTap • Admin Console
+
+        </div>
+
+
+    </section>
+
+</main>
+
+
+
+<script>
+
+/* =========================================
+   FIXED ADMIN CODE
+========================================= */
+
+const ADMIN_CODE = "223456";
+
+
+/*
+    IMPORTANT:
+
+    Admin Name FIXED కాదు.
+
+    User ఏ name enter చేసినా
+    login allow అవుతుంది.
+
+    Example:
+
+    Ramesh       + 223456  → LOGIN
+    Admin        + 223456  → LOGIN
+    Rahul        + 223456  → LOGIN
+    TalkTap      + 223456  → LOGIN
+
+    కానీ:
+
+    Ramesh + 123456 → DENIED
+    Ramesh + 223455 → DENIED
+    Empty Name      → DENIED
+*/
+
+
+/* =========================================
+   GET ELEMENTS
+========================================= */
+
+const loginForm =
+    document.getElementById("loginForm");
+
+const adminName =
+    document.getElementById("adminName");
+
+const adminCode =
+    document.getElementById("adminCode");
+
+const errorMessage =
+    document.getElementById("errorMessage");
+
+const successMessage =
+    document.getElementById("successMessage");
+
+const loginBtn =
+    document.getElementById("loginBtn");
+
+const loginText =
+    document.getElementById("loginText");
+
+const loader =
+    document.getElementById("loader");
+
+const showCode =
+    document.getElementById("showCode");
+
+
+/* =========================================
+   SHOW / HIDE CODE
+========================================= */
+
+showCode.addEventListener(
+    "click",
+    function () {
+
+        if (
+            adminCode.type === "password"
+        ) {
+
+            adminCode.type = "text";
+
+            showCode.textContent = "🙈";
+
+            showCode.setAttribute(
+                "aria-label",
+                "Hide code"
+            );
+
+        }
+
+        else {
+
+            adminCode.type = "password";
+
+            showCode.textContent = "👁";
+
+            showCode.setAttribute(
+                "aria-label",
+                "Show code"
+            );
+
+        }
+
+    }
+);
+
+
+/* =========================================
+   ALLOW ONLY NUMBERS
+========================================= */
+
+adminCode.addEventListener(
+    "input",
+    function () {
+
+        adminCode.value =
+            adminCode.value
+                .replace(/\D/g, "")
+                .slice(0, 6);
+
+        errorMessage.textContent = "";
+
+        successMessage.textContent = "";
+
+    }
+);
+
+
+/* =========================================
+   CLEAR ERROR WHILE TYPING NAME
+========================================= */
+
+adminName.addEventListener(
+    "input",
+    function () {
+
+        errorMessage.textContent = "";
+
+        successMessage.textContent = "";
+
+    }
+);
+
+
+/* =========================================
+   LOGIN
+========================================= */
+
+loginForm.addEventListener(
+    "submit",
+    function (event) {
+
+        event.preventDefault();
+
+
+        /* Clear messages */
+
+        errorMessage.textContent = "";
+
+        successMessage.textContent = "";
+
+
+        /* Get values */
+
+        const enteredName =
+            adminName.value.trim();
+
+        const enteredCode =
+            adminCode.value.trim();
+
+
+        /* =====================================
+           NAME EMPTY CHECK
+        ====================================== */
+
+        if (enteredName === "") {
+
+            errorMessage.textContent =
+                "Please enter your name.";
+
+            adminName.focus();
+
+            return;
+
+        }
+
+
+        /* =====================================
+           CODE LENGTH CHECK
+        ====================================== */
+
+        if (enteredCode.length !== 6) {
+
+            errorMessage.textContent =
+                "Please enter exactly 6 digits.";
+
+            adminCode.focus();
+
+            return;
+
+        }
+
+
+        /* =====================================
+           LOADING
+        ====================================== */
+
+        loginBtn.disabled = true;
+
+        loginText.style.display = "none";
+
+        loader.style.display = "inline-block";
+
+
+        /* =====================================
+           CHECK CODE
+        ====================================== */
+
+        setTimeout(
+            function () {
+
+
+                /*
+                    NAME ఏదైనా OK.
+
+                    CODE మాత్రం 223456
+                    exact ga ఉండాలి.
+                */
+
+                if (
+                    enteredCode === ADMIN_CODE
+                ) {
+
+
+                    /* =========================
+                       LOGIN SUCCESS
+                    ========================= */
+
+                    sessionStorage.setItem(
+                        "talktapAdminLoggedIn",
+                        "true"
+                    );
+
+
+                    sessionStorage.setItem(
+                        "talktapAdminName",
+                        enteredName
+                    );
+
+
+                    successMessage.textContent =
+                        "Login successful. Opening dashboard...";
+
+
+                    /*
+                        Dashboard open
+                    */
+
+                    setTimeout(
+                        function () {
+
+                            window.location.href =
+                                "dashboard.html";
+
+                        },
+                        500
+                    );
+
+                }
+
+                else {
+
+
+                    /* =========================
+                       WRONG CODE
+                    ========================= */
+
+                    errorMessage.textContent =
+                        "Invalid access code. Please try again.";
+
+
+                    loginBtn.disabled = false;
+
+                    loginText.style.display =
+                        "inline";
+
+                    loader.style.display =
+                        "none";
+
+
+                    adminCode.value = "";
+
+                    adminCode.focus();
+
+                }
+
+
+            },
+            700
+        );
+
+    }
+);
+
+</script>
+
+
+</body>
+</html>

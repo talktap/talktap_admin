@@ -1,0 +1,1034 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TalkTap | Admin Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        /* ========================================== */
+        /* CSS: GLOBAL VARIABLES & STYLES             */
+        /* ========================================== */
+        :root {
+            --bg-dark: #020617; 
+            --bg-mid: #0f172a; 
+            --bg-light: #1e293b; 
+            --neon-pink: #ff2a7a;
+            --neon-blue: #00d4ff;
+            --neon-purple: #9d00ff;
+            --neon-orange: #ff9800;
+            --text-main: #f8fafc; 
+            --text-muted: #94a3b8; 
+            
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-hover: rgba(255, 255, 255, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark), var(--bg-mid));
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+        }
+
+        /* Ambient Glow Effects */
+        .ambient-glow { position: fixed; border-radius: 50%; filter: blur(140px); z-index: 0; opacity: 0.25; animation: pulse 8s infinite alternate; }
+        .glow-1 { top: -10%; left: -10%; width: 500px; height: 500px; background: var(--neon-purple); }
+        .glow-2 { bottom: -20%; right: -10%; width: 600px; height: 600px; background: var(--neon-blue); }
+        
+        .dashboard-container { position: relative; z-index: 10; display: flex; width: 100%; height: 100vh; }
+
+        /* ========================================== */
+        /* CSS: SIDEBAR                               */
+        /* ========================================== */
+        .sidebar {
+            width: 260px; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(20px); border-right: 1px solid var(--glass-border);
+            display: flex; flex-direction: column; padding: 1.5rem 0; overflow-y: auto;
+        }
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+        .sidebar-header {
+            padding: 0 1.5rem 2rem 1.5rem; font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 800;
+            background: linear-gradient(to right, #fff, var(--neon-blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .sidebar-header i { color: var(--neon-pink); -webkit-text-fill-color: initial; }
+
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+        .nav-item { padding: 0 1rem; }
+        .nav-link {
+            display: flex; align-items: center; justify-content: space-between; padding: 12px 1rem;
+            color: var(--text-muted); text-decoration: none; border-radius: 10px; transition: 0.3s; cursor: pointer;
+        }
+        .nav-link:hover, .nav-link.active { background: var(--glass-hover); color: var(--text-main); }
+        .nav-link-left { display: flex; align-items: center; gap: 12px; }
+
+        .sub-menu {
+            list-style: none; padding-left: 2.5rem; display: none; flex-direction: column; gap: 5px; margin-top: 5px;
+            background: rgba(30, 41, 59, 0.5); border-radius: 12px; border: 1px solid var(--glass-border); padding: 10px 0 10px 1rem;
+        }
+        .sub-menu.open { display: flex; }
+        .sub-menu a { padding: 8px 10px; color: var(--text-muted); text-decoration: none; font-size: 0.9rem; border-radius: 8px; display: block; transition: 0.3s; }
+        .sub-menu a:hover, .sub-menu a.active { color: var(--neon-blue); background: rgba(0, 212, 255, 0.1); }
+
+        /* ========================================== */
+        /* CSS: MAIN CONTENT & TOPBAR                 */
+        /* ========================================== */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        .topbar {
+            height: 70px; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(10px); border-bottom: 1px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 2rem;
+        }
+
+        .search-container { display: flex; align-items: center; background: rgba(30, 41, 59, 0.8); border: 1px solid var(--glass-border); border-radius: 20px; overflow: hidden; width: 500px; }
+        .search-category { background: transparent; color: var(--text-main); border: none; padding: 10px 15px; outline: none; border-right: 1px solid var(--glass-border); font-family: 'Inter', sans-serif; }
+        .search-category option { background: var(--bg-mid); color: var(--text-main); }
+        .search-input { flex: 1; background: transparent; border: none; padding: 10px 15px; color: var(--text-main); outline: none; font-family: 'Inter', sans-serif; }
+        .search-btn { background: transparent; border: none; color: var(--text-muted); padding: 0 15px; cursor: pointer; transition: 0.3s; }
+        .search-btn:hover { color: var(--neon-blue); }
+
+        .profile-wrapper { position: relative; }
+        .profile-trigger { display: flex; align-items: center; gap: 10px; cursor: pointer; padding: 5px 10px; border-radius: 20px; transition: 0.3s; }
+        .profile-trigger:hover { background: var(--glass-hover); }
+        .profile-pic { width: 35px; height: 35px; border-radius: 50%; background: var(--neon-purple); display: flex; align-items: center; justify-content: center; font-weight: bold; color: white; }
+
+        .profile-dropdown {
+            position: absolute; top: 50px; right: 0; background: rgba(30, 41, 59, 0.95); border: 1px solid var(--glass-border);
+            border-radius: 12px; width: 170px; display: none; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .profile-dropdown.open { display: flex; }
+        .profile-dropdown a { padding: 12px 15px; color: var(--text-main); text-decoration: none; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+        .profile-dropdown a:hover { background: var(--glass-hover); color: var(--neon-pink); }
+
+        .content-area { flex: 1; padding: 2rem; overflow-y: auto; }
+        .page-title { font-family: 'Poppins', sans-serif; font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--text-main); display: flex; align-items: center; gap: 10px; }
+
+        /* ========================================== */
+        /* CSS: TABLES & STATS                        */
+        /* ========================================== */
+        .table-container { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; backdrop-filter: blur(10px); overflow-x: auto; padding: 1rem; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+        th { padding: 1rem; color: var(--neon-blue); font-weight: 600; border-bottom: 1px solid var(--glass-border); text-transform: capitalize; }
+        td { padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-muted); }
+        tr:hover td { background: rgba(255,255,255,0.02); color: var(--text-main); }
+        
+        .loading { text-align: center; padding: 3rem; color: var(--text-muted); font-size: 1.2rem; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 24px; padding: 1.5rem; display: flex; align-items: center; gap: 1.2rem; transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); border-color: var(--neon-blue); box-shadow: 0 10px 30px rgba(0, 212, 255, 0.1); }
+        .stat-icon { width: 55px; height: 55px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: rgba(255, 255, 255, 0.05); }
+        
+        .icon-total { color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 212, 255, 0.2); }
+        .icon-male { color: var(--neon-purple); box-shadow: 0 0 15px rgba(157, 0, 255, 0.2); }
+        .icon-female { color: var(--neon-pink); box-shadow: 0 0 15px rgba(255, 42, 122, 0.2); }
+        .icon-active { color: #00E676; box-shadow: 0 0 15px rgba(0, 230, 118, 0.2); }
+        .icon-orange { color: var(--neon-orange); box-shadow: 0 0 15px rgba(255, 152, 0, 0.2); }
+
+        .stat-info h3 { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; margin-bottom: 5px; }
+        .stat-info p { font-size: 1.8rem; font-weight: 700; font-family: 'Poppins', sans-serif; color: var(--text-main); }
+
+        /* ========================================== */
+        /* CSS: BUTTONS, BADGES, & MODALS             */
+        /* ========================================== */
+        .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+        .badge-pending { background: rgba(255,193,7,0.15); color: #FFC107; border: 1px solid rgba(255,193,7,0.3); }
+        .badge-approved { background: rgba(0,230,118,0.15); color: #00E676; border: 1px solid rgba(0,230,118,0.3); }
+        .badge-rejected, .badge-blocked { background: rgba(255,77,77,0.15); color: #ff4d4d; border: 1px solid rgba(255,77,77,0.3); }
+
+        .btn-approve, .btn-block, .btn-view, .btn-edit { padding: 6px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 500; transition: 0.2s; margin-right: 5px; border: none; }
+        .btn-approve { background: rgba(0,230,118,0.15); color: #00E676; border: 1px solid rgba(0,230,118,0.3); }
+        .btn-approve:hover { background: rgba(0,230,118,0.3); }
+        .btn-block { background: rgba(255,77,77,0.15); color: #ff4d4d; border: 1px solid rgba(255,77,77,0.3); }
+        .btn-block:hover { background: rgba(255,77,77,0.3); }
+        .btn-view { background: rgba(157,0,255,0.15); color: var(--neon-purple); border: 1px solid rgba(157,0,255,0.3); }
+        .btn-view:hover { background: rgba(157,0,255,0.3); }
+        .btn-edit { background: rgba(0, 212, 255, 0.15); color: var(--neon-blue); border: 1px solid rgba(0, 212, 255, 0.3); }
+        .btn-edit:hover { background: rgba(0, 212, 255, 0.3); }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+        .modal-box { background: var(--bg-mid); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 420px; display: flex; flex-direction: column; gap: 1rem; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        .modal-box h3 { font-family: 'Poppins', sans-serif; color: var(--neon-blue); }
+        .modal-box label { font-size: 0.85rem; color: var(--text-muted); font-weight: 500;}
+        .modal-box textarea, .modal-box input, .modal-box select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--glass-border); background: var(--bg-dark); color: var(--text-main); outline: none; margin-top: 5px; font-family: 'Inter', sans-serif; }
+        .modal-box input:focus, .modal-box select:focus { border-color: var(--neon-blue); }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px;}
+        .btn-cancel { background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted); padding: 7px 18px; border-radius: 8px; cursor: pointer; }
+        
+        .video-modal-box { background: var(--bg-mid); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1.5rem; width: 520px; display: flex; flex-direction: column; gap: 1rem; }
+        .video-modal-box h3 { font-family: 'Poppins', sans-serif; color: var(--neon-blue); font-size: 1rem; }
+        .video-modal-box video { width: 100%; border-radius: 10px; background: #000; max-height: 320px; }
+        .user-info-row { display: flex; gap: 1.5rem; font-size: 0.88rem; color: var(--text-muted); }
+        .user-info-row span b { color: var(--text-main); }
+
+        .gifts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; padding: 0; }
+        .gift-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; padding: 1.5rem 1rem; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.5rem; transition: 0.3s; }
+        .gift-card:hover { transform: translateY(-5px); border-color: var(--neon-purple); }
+        .gift-card img { width: 80px; height: 80px; object-fit: cover; border-radius: 50%; background: var(--bg-dark); padding: 5px; border: 1px solid var(--glass-border); }
+        .banner-card img { width: 100% !important; height: 120px !important; border-radius: 12px !important; object-fit: cover !important; padding: 0 !important; border: none; }
+        .add-new-card { border: 2px dashed rgba(255,255,255,0.2); background: transparent; justify-content: center; cursor: pointer; }
+        .add-new-card:hover { border-color: var(--neon-blue); background: rgba(0, 212, 255, 0.05); }
+
+        .profile-detail-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 800px; margin: 0 auto; }
+        .profile-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem; }
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .profile-field { display: flex; flex-direction: column; gap: 5px; }
+        .profile-field label { color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+        .profile-field input, .profile-field select { background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px; outline: none; transition: 0.3s; }
+        .profile-field input:disabled, .profile-field select:disabled { opacity: 0.7; cursor: not-allowed; border-color: transparent; }
+        .profile-field input:focus:not(:disabled), .profile-field select:focus:not(:disabled) { border-color: var(--neon-blue); box-shadow: 0 0 10px rgba(0, 212, 255, 0.2); }
+        
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(255,255,255,0.1); transition: .4s; border-radius: 34px; border: 1px solid var(--glass-border); }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 3px; background-color: #94a3b8; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: rgba(0, 230, 118, 0.2); border-color: #00E676; }
+        input:checked + .slider:before { transform: translateX(22px); background-color: #00E676; box-shadow: 0 0 8px #00E676;}
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <div class="dashboard-container">
+        
+        <!-- ========================================== -->
+        <!-- HTML: SIDEBAR MENU                         -->
+        <!-- ========================================== -->
+        <aside class="sidebar">
+            <div class="sidebar-header"><i class="fa-solid fa-microphone-lines"></i> TalkTap</div>
+            
+            <ul class="nav-list">
+                <!-- MENU: HOME -->
+                <li class="nav-item">
+                    <a class="nav-link active" id="menu-home" onclick="showHome()">
+                        <div class="nav-link-left"><i class="fa-solid fa-house"></i> Home</div>
+                    </a>
+                </li>
+                
+                <!-- MENU: USERS -->
+                <li class="nav-item">
+                    <a class="nav-link" id="menu-users" onclick="toggleDropdown('users-submenu', 'users-chevron')">
+                        <div class="nav-link-left"><i class="fa-solid fa-users"></i> Users</div>
+                        <i class="fa-solid fa-chevron-down" id="users-chevron"></i>
+                    </a>
+                    <ul class="sub-menu" id="users-submenu">
+                        <li><a href="#" id="menu-males" onclick="fetchUsers('Male', this)">Male Users</a></li>
+                        <li><a href="#" id="menu-females" onclick="fetchUsers('Female', this)">Female Users</a></li>
+                    </ul>
+                </li>
+
+                <!-- MENU: CALLS & VERIFICATIONS -->
+                <li class="nav-item">
+                    <a class="nav-link" id="menu-calls" onclick="toggleDropdown('calls-submenu', 'calls-chevron')">
+                        <div class="nav-link-left"><i class="fa-solid fa-phone"></i> Calls</div>
+                        <i class="fa-solid fa-chevron-down" id="calls-chevron"></i>
+                    </a>
+                    <ul class="sub-menu" id="calls-submenu">
+                        <li><a href="#" id="menu-requests" onclick="showCallRequests(this)">Requests</a></li>
+                        <li><a href="#" id="menu-access" onclick="showCallAccess(this)">Access</a></li>
+                        <li><a href="#" id="menu-reject" onclick="showCallReject(this)">Reject</a></li>
+                    </ul>
+                </li>
+
+                <!-- MENU: GIFTS & BANNERS -->
+                <li class="nav-item">
+                    <a class="nav-link" id="menu-gifts" onclick="toggleDropdown('gifts-submenu', 'gifts-chevron')">
+                        <div class="nav-link-left"><i class="fa-solid fa-gift"></i> Gifts & Banners</div>
+                        <i class="fa-solid fa-chevron-down" id="gifts-chevron"></i>
+                    </a>
+                    <ul class="sub-menu" id="gifts-submenu">
+                        <li><a href="#" id="menu-call-gifts" onclick="showCallGifts(this)">Call Gifts</a></li>
+                        <li><a href="#" id="menu-banners" onclick="showBanners(this)">App Banners</a></li>
+                    </ul>
+                </li>
+
+                <!-- MENU: PAYMENTS (withdraw_requests) -->
+                <li class="nav-item">
+                    <a class="nav-link" id="menu-payments" onclick="toggleDropdown('payments-submenu', 'payments-chevron')">
+                        <div class="nav-link-left"><i class="fa-solid fa-money-bill-wave"></i> Payments</div>
+                        <i class="fa-solid fa-chevron-down" id="payments-chevron"></i>
+                    </a>
+                    <ul class="sub-menu" id="payments-submenu">
+                        <li><a href="#" id="menu-withdraw" onclick="showWithdrawals(this)">Withdrawals</a></li>
+                        <li><a href="#" id="menu-transaction" onclick="showTransactions(this)">Transactions</a></li>
+                        <li><a href="#" id="menu-refund" onclick="showSettingsTable('refunds', 'Refunds', this)">Refunds</a></li>
+                    </ul>
+                </li>
+
+                <!-- MENU: SETTINGS -->
+                <li class="nav-item">
+                    <a class="nav-link" id="menu-settings" onclick="toggleDropdown('settings-submenu', 'settings-chevron')">
+                        <div class="nav-link-left"><i class="fa-solid fa-gear"></i> Settings</div>
+                        <i class="fa-solid fa-chevron-down" id="settings-chevron"></i>
+                    </a>
+                    <ul class="sub-menu" id="settings-submenu">
+                        <li><a href="#" id="menu-delete-requests" onclick="showSettingsTable('delete_requests', 'Delete Requests', this)">Delete Requests</a></li>
+                        <li><a href="#" id="menu-reports" onclick="showSettingsTable('reports', 'Reports', this)">Reports</a></li>
+                        <li><a href="#" id="menu-support" onclick="showSettingsTable('support_requests', 'Customer Support', this)">Customer Support</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- ========================================== -->
+        <!-- HTML: MAIN CONTENT & TOPBAR                -->
+        <!-- ========================================== -->
+        <main class="main-content">
+            <header class="topbar">
+                <div></div>
+                <div class="search-container">
+                    <select class="search-category" id="searchCategory">
+                        <option value="users">Users</option>
+                        <option value="receipts">Transactions</option>
+                    </select>
+                    <input type="text" class="search-input" id="searchInput" placeholder="Global search...">
+                    <button class="search-btn" onclick="handleSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+                <div class="profile-wrapper">
+                    <div class="profile-trigger" onclick="toggleProfileDropdown()">
+                        <div class="profile-pic">A</div><span>Admin</span><i class="fa-solid fa-caret-down"></i>
+                    </div>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <a href="#" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <h2 class="page-title" id="pageTitle">Dashboard Overview</h2>
+                <!-- All Dynamic Content Renders Here -->
+                <div id="dataContainer"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT: SUPABASE INIT & UTILS          -->
+    <!-- ========================================== -->
+    <script>
+        const SUPABASE_URL = 'https://orgazhqmzpiaadrbzpvo.supabase.co'; 
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9yZ2F6aHFtenBpYWFkcmJ6cHZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM3MDgyMzgsImV4cCI6MjA5OTI4NDIzOH0.vNINxsm0uy4hNyLRJl59j_esgA_i0IKLREi8Y4YFo-E'; 
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        function toggleDropdown(submenuId, chevronId) {
+            const submenu = document.getElementById(submenuId); const chevron = document.getElementById(chevronId);
+            submenu.classList.toggle('open');
+            chevron.classList.replace(submenu.classList.contains('open') ? 'fa-chevron-down' : 'fa-chevron-up', submenu.classList.contains('open') ? 'fa-chevron-up' : 'fa-chevron-down');
+        }
+
+        function toggleProfileDropdown() { document.getElementById('profileDropdown').classList.toggle('open'); }
+        window.onclick = function(event) { if (!event.target.closest('.profile-wrapper')) document.getElementById('profileDropdown').classList.remove('open'); }
+
+        function setMenuActive(el) {
+            document.getElementById('menu-home').classList.remove('active');
+            document.querySelectorAll('.sub-menu a').forEach(e => e.classList.remove('active'));
+            if (el) el.classList.add('active');
+        }
+
+        async function logout() { await supabaseClient.auth.signOut(); window.location.href = 'index.html'; }
+
+        // Fetch user details safely by array of UIDs
+        async function fetchUserDetailsSafe(uids) {
+            if (!uids || !uids.length) return {};
+            try {
+                const { data } = await supabaseClient.from('register_user').select('*').in('uid', uids);
+                const map = {}; 
+                (data || []).forEach(u => { 
+                    map[u.uid] = { fullName: u.fullName || u.full_name || 'Unknown', mobile: u.mobile || u.phone || '-' }; 
+                }); 
+                return map;
+            } catch (err) { return {}; }
+        }
+
+        // ==========================================
+        // JAVASCRIPT: HOME OVERVIEW (STATS)
+        // ==========================================
+        async function showHome() {
+            document.getElementById('pageTitle').innerHTML = '<i class="fa-solid fa-chart-pie"></i> Dashboard Overview';
+            setMenuActive(document.getElementById('menu-home'));
+
+            const container = document.getElementById('dataContainer');
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon icon-total"><i class="fa-solid fa-users"></i></div><div class="stat-info"><h3>Total Users</h3><p id="count-total">-</p></div></div>
+                    <div class="stat-card"><div class="stat-icon icon-male"><i class="fa-solid fa-person"></i></div><div class="stat-info"><h3>Male Users</h3><p id="count-male">-</p></div></div>
+                    <div class="stat-card"><div class="stat-icon icon-female"><i class="fa-solid fa-person-dress"></i></div><div class="stat-info"><h3>Female Users</h3><p id="count-female">-</p></div></div>
+                    <div class="stat-card"><div class="stat-icon icon-active"><i class="fa-solid fa-money-bill-transfer"></i></div><div class="stat-info"><h3>Pending Withdrawals</h3><p id="count-withdraw">-</p></div></div>
+                    <div class="stat-card"><div class="stat-icon icon-orange"><i class="fa-solid fa-user-clock"></i></div><div class="stat-info"><h3>Call Requests</h3><p id="count-call-req">-</p></div></div>
+                </div>
+            `;
+
+            try {
+                const { count: t } = await supabaseClient.from('register_user').select('*', { count: 'exact', head: true }); document.getElementById('count-total').innerText = t || 0;
+                const { count: m } = await supabaseClient.from('register_user').select('*', { count: 'exact', head: true }).ilike('gender', 'Male%'); document.getElementById('count-male').innerText = m || 0;
+                const { count: f } = await supabaseClient.from('register_user').select('*', { count: 'exact', head: true }).ilike('gender', 'Female%'); document.getElementById('count-female').innerText = f || 0;
+                
+                // 🔥 FIXED: Table name withdraw_requests
+                const { count: w } = await supabaseClient.from('withdraw_requests').select('*', { count: 'exact', head: true }).ilike('status', 'pending'); document.getElementById('count-withdraw').innerText = w || 0;
+                
+                const { count: cr } = await supabaseClient.from('call_requests').select('*', { count: 'exact', head: true }).ilike('status', 'pending');
+                const { count: vr } = await supabaseClient.from('verifications').select('*', { count: 'exact', head: true }).ilike('status', 'pending');
+                document.getElementById('count-call-req').innerText = (cr || 0) + (vr || 0);
+            } catch (error) { console.error(error); }
+        }
+
+        // ==========================================
+        // JAVASCRIPT: USERS & LIVE SEARCH FILTER
+        // ==========================================
+        let currentEditingUid = null;
+        let cachedUsersList = [];
+
+        async function fetchUsers(gender, clickedElement) {
+            document.getElementById('pageTitle').innerHTML = `<i class="fa-solid ${gender==='Male'?'fa-mars':'fa-venus'}"></i> ${gender} Users`;
+            setMenuActive(clickedElement);
+            const container = document.getElementById('dataContainer');
+            container.innerHTML = `<div class="table-container"><div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Fetching...</div></div>`;
+
+            try {
+                const { data, error } = await supabaseClient.from('register_user').select('*').ilike('gender', `${gender}%`);
+                if (error) throw error;
+                cachedUsersList = data || [];
+
+                if (!cachedUsersList.length) { 
+                    container.innerHTML = `<div class="table-container"><p style="color:var(--text-muted);padding:1rem">No ${gender} users found.</p></div>`; 
+                    return; 
+                }
+
+                // Render Search Bar + Table
+                container.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1.2rem;">
+                        <div class="search-container" style="width: 100%; max-width: 400px;">
+                            <i class="fa-solid fa-magnifying-glass" style="margin-left: 15px; color: var(--text-muted);"></i>
+                            <input type="text" class="search-input" id="userFilterInput" placeholder="Search by Name or Mobile..." oninput="filterUsersTable()">
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Full Name</th>
+                                    <th>Mobile</th>
+                                    <th>DOB</th>
+                                    <th>Gender</th>
+                                    <th>Language</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                ${renderUserRows(cachedUsersList)}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (err) { container.innerHTML = `<p style="color:#ff4d4d;">Error: ${err.message}</p>`; }
+        }
+
+        function renderUserRows(users) {
+            if (!users.length) {
+                return `<tr><td colspan="6" style="text-align:center; padding: 2rem; color: var(--text-muted);">No matching users found.</td></tr>`;
+            }
+            return users.map(user => `
+                <tr>
+                    <td style="color:var(--text-main); font-weight:500;">${user.fullName || user.full_name || '-'}</td>
+                    <td>${user.mobile || user.phone || '-'}</td>
+                    <td>${user.dob || '-'}</td>
+                    <td>${user.gender || '-'}</td>
+                    <td>${user.language || '-'}</td>
+                    <td>
+                        <button class="btn-edit" onclick="viewUserProfile('${encodeURIComponent(JSON.stringify(user))}')">
+                            <i class="fa-solid fa-id-card"></i> View Profile
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 🔥 Live Filter by Name or Mobile 🔥
+        window.filterUsersTable = function() {
+            const query = document.getElementById('userFilterInput').value.trim().toLowerCase();
+            const filtered = cachedUsersList.filter(u => {
+                const name = (u.fullName || u.full_name || '').toLowerCase();
+                const mobile = (u.mobile || u.phone || '').toLowerCase();
+                return name.includes(query) || mobile.includes(query);
+            });
+            document.getElementById('usersTableBody').innerHTML = renderUserRows(filtered);
+        }
+
+        window.viewUserProfile = function(encodedUser) {
+            const user = JSON.parse(decodeURIComponent(encodedUser));
+            currentEditingUid = user.uid;
+            
+            document.getElementById('pageTitle').innerHTML = `<button class="btn-cancel" style="margin-right:15px; padding: 5px 12px;" onclick="document.getElementById('menu-${user.gender.toLowerCase()}s')?.click() || showHome()"><i class="fa-solid fa-arrow-left"></i> Back</button> User Profile`;
+
+            document.getElementById('dataContainer').innerHTML = `
+                <div class="profile-detail-card">
+                    <div class="profile-header">
+                        <div style="display:flex; align-items:center; gap:15px;">
+                            <img src="${user.profilePhoto || 'https://via.placeholder.com/60'}" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border: 2px solid var(--neon-blue);">
+                            <div><h2 style="color:var(--text-main);">${user.fullName || 'Unknown'}</h2><p style="color:var(--text-muted); font-size:0.85rem;">UID: ${user.uid}</p></div>
+                        </div>
+                        <button id="btnEditProfile" class="btn-edit" onclick="toggleEditProfile()"><i class="fa-solid fa-pen"></i> Edit Profile</button>
+                    </div>
+
+                    <div class="profile-grid">
+                        <div class="profile-field"><label>Full Name</label><input type="text" id="profFullName" value="${user.fullName || ''}" disabled></div>
+                        <div class="profile-field"><label>Mobile</label><input type="text" id="profMobile" value="${user.mobile || ''}" disabled></div>
+                        <div class="profile-field"><label>DOB</label><input type="text" id="profDob" value="${user.dob || ''}" disabled></div>
+                        <div class="profile-field"><label>Gender</label>
+                            <select id="profGender" disabled>
+                                <option value="Male" ${user.gender === 'Male' ? 'selected' : ''}>Male</option>
+                                <option value="Female" ${user.gender === 'Female' ? 'selected' : ''}>Female</option>
+                            </select></div>
+                        <div class="profile-field"><label>Language</label><input type="text" id="profLanguage" value="${user.language || ''}" disabled></div>
+                        <div class="profile-field"><label>Coins</label><input type="number" id="profCoins" value="${user.coins || 0}" disabled></div>
+                        <div class="profile-field"><label>Earnings (₹)</label><input type="number" step="0.01" id="profEarnings" value="${user.earnings || 0}" disabled></div>
+                        
+                        <div class="profile-field" style="justify-content:center;">
+                            <label style="margin-bottom:8px;">Live Room Access</label>
+                            <label class="switch"><input type="checkbox" id="profRoomAccess" ${user.hasRoomAccess ? 'checked' : ''} onchange="updateRoomAccess('${user.uid}', this.checked)"><span class="slider"></span></label>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        let isEditing = false;
+        window.toggleEditProfile = function() {
+            isEditing = !isEditing;
+            const fields = ['profFullName', 'profMobile', 'profDob', 'profGender', 'profLanguage', 'profCoins', 'profEarnings'];
+            const btn = document.getElementById('btnEditProfile');
+
+            if (isEditing) {
+                fields.forEach(id => document.getElementById(id).disabled = false);
+                btn.innerHTML = `<i class="fa-solid fa-save"></i> Save Changes`;
+                btn.classList.replace('btn-edit', 'btn-approve');
+            } else {
+                saveProfileChanges(fields, btn);
+            }
+        }
+
+        async function saveProfileChanges(fields, btn) {
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`; btn.disabled = true;
+            const updates = {
+                fullName: document.getElementById('profFullName').value, mobile: document.getElementById('profMobile').value,
+                dob: document.getElementById('profDob').value, gender: document.getElementById('profGender').value,
+                language: document.getElementById('profLanguage').value, coins: parseInt(document.getElementById('profCoins').value) || 0,
+                earnings: parseFloat(document.getElementById('profEarnings').value) || 0.0
+            };
+            try {
+                await supabaseClient.from('register_user').update(updates).eq('uid', currentEditingUid);
+                alert('Profile updated!');
+                fields.forEach(id => document.getElementById(id).disabled = true);
+                btn.innerHTML = `<i class="fa-solid fa-pen"></i> Edit Profile`; btn.classList.replace('btn-approve', 'btn-edit'); btn.disabled = false;
+            } catch (err) { alert('Error: ' + err.message); btn.innerHTML = `<i class="fa-solid fa-save"></i> Save`; btn.disabled = false; isEditing = true; }
+        }
+
+        window.updateRoomAccess = async function(uid, hasAccess) {
+            try { await supabaseClient.from('register_user').update({ hasRoomAccess: hasAccess }).eq('uid', uid);
+            } catch (err) { alert("Failed: " + err.message); document.getElementById('profRoomAccess').checked = !hasAccess; }
+        }
+
+        // ==========================================
+        // JAVASCRIPT: CALL REQUESTS (APPROVE / REJECT)
+        // ==========================================
+
+        window.showCallRequests = async function(el) {
+            if(el) setMenuActive(el); 
+            document.getElementById('pageTitle').innerHTML = '<i class="fa-solid fa-user-clock"></i> Call Requests';
+            const container = document.getElementById('dataContainer'); container.innerHTML = `<div class="table-container"><div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>`;
+            
+            try {
+                const [{ data: callReqs }, { data: verifs }] = await Promise.all([ 
+                    supabaseClient.from('call_requests').select('*').ilike('status', 'pending'), 
+                    supabaseClient.from('verifications').select('*').ilike('status', 'pending') 
+                ]);
+                
+                const combined = [
+                    ...(callReqs || []).map(r => { return { ...r, _source: 'call_requests', _pk: r.id, _uid: r.caller_id || r.callerId || r.uid, _reqName: r.callerName || r.caller_name || 'Unknown' }; }),
+                    ...(verifs || []).map(r => { return { ...r, _source: 'verifications', _pk: r.id, _uid: r.id || r.uid || r.user_id, _reqName: r.fullName || r.full_name || 'Unknown' }; })
+                ];
+                
+                if (!combined.length) { container.innerHTML = `<div class="table-container"><p style="color:var(--text-muted);padding:1rem">No pending requests.</p></div>`; return; }
+
+                const allUids = [...new Set(combined.map(r => r._uid).filter(Boolean))];
+                const userDetailsMap = await fetchUserDetailsSafe(allUids);
+
+                let rows = combined.map(r => {
+                    const time = r.createdAt || r.submittedAt || (r.timestamp ? new Date(Number(r.timestamp)).toLocaleString() : '-');
+                    const isVerif = r._source === 'verifications';
+                    const mobile = userDetailsMap[r._uid]?.mobile || '-';
+                    const fullName = userDetailsMap[r._uid]?.fullName || r._reqName;
+                    
+                    const rejectBtn = `<button class="btn-block" onclick="deleteRequest('${r._pk}','${r._source}')">Reject</button>`;
+                    const approveBtn = isVerif 
+                        ? `<button class="btn-view" onclick="openVideoModal('${r._pk}','${encodeURIComponent(r.fileUrl||'')}','${encodeURIComponent(fullName)}','${encodeURIComponent(r.language||'')}','${r._source}','${r._uid}')"><i class="fa-solid fa-play"></i> Clip</button>` 
+                        : `<button class="btn-approve" onclick="approveRequest('${r._pk}','${r._source}', '${r._uid}', this)">Approve</button>`;
+                        
+                    return `<tr><td>${mobile}</td><td>${fullName}</td><td>${r._source}</td><td>${time}</td><td><span class="badge badge-pending">Pending</span></td><td>${approveBtn} ${rejectBtn}</td></tr>`;
+                }).join('');
+                
+                container.innerHTML = `<div class="table-container"><table><thead><tr><th>Mobile</th><th>Full Name</th><th>Source</th><th>Requested At</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<div class="table-container"><p style="color:#ff4d4d;padding:1rem">Error: ${e.message}</p></div>`; }
+        }
+
+        // 🔥 FIXED: Bulletproof Approve Logic (Updates Requests & Grants Access) 🔥
+        window.approveRequest = async function(pk, source, uid, btnElement) {
+            if (btnElement) {
+                btnElement.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Approving...';
+                btnElement.disabled = true;
+            }
+            try {
+                // 1. Update source table (verifications / call_requests)
+                let { error: err1 } = await supabaseClient.from(source).update({ status: 'approved' }).eq('id', pk);
+                if (err1 && source === 'verifications') {
+                    // Fallback if PK is registered as uid in verifications
+                    const fallback = await supabaseClient.from(source).update({ status: 'approved' }).eq('uid', uid);
+                    if (!fallback.error) err1 = null;
+                }
+                if (err1) throw err1;
+
+                // 2. Grant App Access to register_user
+                const targetUid = (uid && uid !== 'undefined' && uid !== 'null') ? uid : pk;
+                if (targetUid) {
+                    const { error: err2 } = await supabaseClient.from('register_user').update({ 
+                        hasRoomAccess: true, 
+                        is_blocked: false, 
+                        block_reason: null 
+                    }).eq('uid', targetUid);
+
+                    if (err2) {
+                        // Fallback for snake_case column
+                        await supabaseClient.from('register_user').update({ 
+                            has_room_access: true, 
+                            is_blocked: false, 
+                            block_reason: null 
+                        }).eq('uid', targetUid);
+                    }
+                }
+
+                // Close modal if open
+                const modal = document.getElementById('videoModal');
+                if (modal) modal.remove();
+                
+                alert('Request Approved Successfully! Access has been granted to the user.');
+                showCallAccess(document.getElementById('menu-access')); // Jump to Access List
+                
+            } catch (err) {
+                alert('Error approving request: ' + err.message);
+                if (btnElement) { btnElement.innerHTML = 'Approve'; btnElement.disabled = false; }
+            }
+        }
+
+        window.openVideoModal = function(pk, encodedUrl, encodedName, encodedLang, source, uid) {
+            const fileUrl = decodeURIComponent(encodedUrl); const userName = decodeURIComponent(encodedName);
+            const overlay = document.createElement('div'); overlay.className = 'modal-overlay'; overlay.id = 'videoModal';
+            overlay.innerHTML = `
+                <div class="video-modal-box">
+                    <h3>Verification Clip</h3>
+                    <div class="user-info-row"><span><b>Name:</b> ${userName}</span></div>
+                    <video id="verifVideo" controls><source src="" type="video/mp4"></video>
+                    <div class="modal-actions">
+                        <button class="btn-cancel" onclick="document.getElementById('videoModal').remove()">Close</button>
+                        <button class="btn-block" onclick="deleteRequest('${pk}', '${source}'); document.getElementById('videoModal').remove()"><i class="fa-solid fa-trash"></i> Reject</button>
+                        <button class="btn-approve" onclick="approveRequest('${pk}', '${source}', '${uid}', this)"><i class="fa-solid fa-check"></i> Approve</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(overlay);
+
+            const videoEl = document.getElementById('verifVideo');
+            if (fileUrl && !fileUrl.startsWith('http')) {
+                supabaseClient.storage.from('verifications').createSignedUrl(fileUrl, 300).then(res => {
+                    if (res.data) { videoEl.src = res.data.signedUrl; videoEl.load(); }
+                });
+            } else if (fileUrl) {
+                videoEl.src = fileUrl; videoEl.load();
+            }
+        }
+
+        window.deleteRequest = async function(pk, source) { 
+            if (!confirm('Reject & Delete this request?')) return; 
+            await supabaseClient.from(source).delete().eq('id', pk); 
+            showCallRequests(document.getElementById('menu-requests')); 
+        }
+
+        // ==========================================
+        // JAVASCRIPT: APPROVED HOSTS (ACCESS)
+        // ==========================================
+        window.showCallAccess = async function(el) {
+            if(el) setMenuActive(el); 
+            document.getElementById('pageTitle').innerHTML = '<i class="fa-solid fa-user-check"></i> Approved Hosts';
+            const container = document.getElementById('dataContainer'); container.innerHTML = `<div class="table-container"><div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>`;
+            
+            try {
+                const [{ data: callReqs }, { data: verifs }] = await Promise.all([ 
+                    supabaseClient.from('call_requests').select('*').ilike('status', 'approved'), 
+                    supabaseClient.from('verifications').select('*').ilike('status', 'approved') 
+                ]);
+                
+                const combined = [
+                    ...(callReqs || []).map(r => { return { ...r, _source: 'call_requests', _pk: r.id, _uid: r.caller_id || r.callerId || r.uid, _reqName: r.callerName || r.caller_name || 'Unknown' }; }),
+                    ...(verifs || []).map(r => { return { ...r, _source: 'verifications', _pk: r.id, _uid: r.id || r.uid || r.user_id, _reqName: r.fullName || r.full_name || 'Unknown' }; })
+                ];
+                
+                if (!combined.length) { container.innerHTML = `<div class="table-container"><p style="color:var(--text-muted);padding:1rem">No approved records.</p></div>`; return; }
+
+                const allUids = [...new Set(combined.map(r => r._uid).filter(Boolean))];
+                const userDetailsMap = await fetchUserDetailsSafe(allUids);
+
+                let rows = combined.map(r => {
+                    const time = r.createdAt || r.submittedAt || (r.timestamp ? new Date(Number(r.timestamp)).toLocaleString() : '-');
+                    const mobile = userDetailsMap[r._uid]?.mobile || '-';
+                    const fullName = userDetailsMap[r._uid]?.fullName || r._reqName;
+                    return `<tr><td>${mobile}</td><td>${fullName}</td><td>${r._source}</td><td>${time}</td><td><span class="badge badge-approved">Approved</span></td><td><button class="btn-block" onclick="openBlockModal('${r._pk}','${r._source}','${r._uid}')">Block</button></td></tr>`;
+                }).join('');
+                
+                container.innerHTML = `<div class="table-container"><table><thead><tr><th>Mobile</th><th>Full Name</th><th>Source</th><th>Approved At</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:red">Error: ${e.message}</p>`; }
+        }
+
+        // ==========================================
+        // JAVASCRIPT: BLOCKED ACCESS (REJECT)
+        // ==========================================
+        window.showCallReject = async function(el) {
+            if(el) setMenuActive(el); 
+            document.getElementById('pageTitle').innerHTML = '<i class="fa-solid fa-user-xmark"></i> Blocked Access';
+            const container = document.getElementById('dataContainer'); container.innerHTML = `<div class="table-container"><div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>`;
+            
+            try {
+                const [{ data: callReqs }, { data: verifs }] = await Promise.all([ 
+                    supabaseClient.from('call_requests').select('*').ilike('status', 'blocked'), 
+                    supabaseClient.from('verifications').select('*').ilike('status', 'blocked') 
+                ]);
+                
+                const combined = [
+                    ...(callReqs || []).map(r => { return { ...r, _source: 'call_requests', _pk: r.id, _uid: r.caller_id || r.callerId || r.uid, _reqName: r.callerName || r.caller_name || 'Unknown' }; }),
+                    ...(verifs || []).map(r => { return { ...r, _source: 'verifications', _pk: r.id, _uid: r.id || r.uid || r.user_id, _reqName: r.fullName || r.full_name || 'Unknown' }; })
+                ];
+                
+                if (!combined.length) { container.innerHTML = `<div class="table-container"><p style="color:var(--text-muted);padding:1rem">No blocked records.</p></div>`; return; }
+
+                const allUids = [...new Set(combined.map(r => r._uid).filter(Boolean))];
+                const userDetailsMap = await fetchUserDetailsSafe(allUids);
+
+                let rows = combined.map(r => {
+                    const mobile = userDetailsMap[r._uid]?.mobile || '-';
+                    const fullName = userDetailsMap[r._uid]?.fullName || r._reqName;
+                    return `<tr><td>${mobile}</td><td>${fullName}</td><td>${r._source}</td><td>${r.block_reason || '-'}</td><td><span class="badge badge-blocked">Blocked</span></td><td><button class="btn-approve" onclick="unblockUser('${r._pk}', '${r._source}', '${r._uid}')"><i class="fa-solid fa-unlock"></i> Unblock</button></td></tr>`;
+                }).join('');
+                
+                container.innerHTML = `<div class="table-container"><table><thead><tr><th>Mobile</th><th>Full Name</th><th>Source</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:red">Error: ${e.message}</p>`; }
+        }
+
+        window.openBlockModal = function(pk, source, uid) {
+            const overlay = document.createElement('div'); overlay.className = 'modal-overlay'; overlay.id = 'blockModal';
+            overlay.innerHTML = `<div class="modal-box"><h3><i class="fa-solid fa-ban"></i> Block Access</h3><div><label>Reason</label><textarea id="blockReason" rows="3" placeholder="Enter reason..."></textarea></div><div class="modal-actions"><button class="btn-cancel" onclick="document.getElementById('blockModal').remove()">Cancel</button><button class="btn-block" onclick="confirmBlock('${pk}','${source}','${uid}')">Confirm Block</button></div></div>`;
+            document.body.appendChild(overlay);
+        }
+
+        window.confirmBlock = async function(pk, source, uid) {
+            const reason = document.getElementById('blockReason').value.trim();
+            if (!reason) { alert('Please enter a reason.'); return; }
+            
+            await supabaseClient.from(source).update({ status: 'blocked', block_reason: reason }).eq('id', pk);
+            if (uid && uid !== 'undefined' && uid !== 'null') {
+                await supabaseClient.from('register_user').update({ is_blocked: true, hasRoomAccess: false }).eq('uid', uid);
+            }
+            
+            document.getElementById('blockModal').remove(); showCallAccess(document.getElementById('menu-access'));
+        }
+
+        window.unblockUser = async function(pk, source, uid) {
+            if (!confirm('Unblock this user?')) return;
+            await supabaseClient.from(source).update({ status: 'approved', block_reason: null }).eq('id', pk);
+            
+            if (uid && uid !== 'undefined' && uid !== 'null') {
+                await supabaseClient.from('register_user').update({ is_blocked: false, hasRoomAccess: true }).eq('uid', uid);
+            }
+            showCallReject(document.getElementById('menu-reject'));
+        }
+
+        // ==========================================
+        // JAVASCRIPT: PAYMENTS (withdraw_requests)
+        // ==========================================
+        window.showWithdrawals = async function(el) {
+            setMenuActive(el);
+            document.getElementById('pageTitle').innerHTML = '<i class="fa-solid fa-money-bill-transfer"></i> Pending Withdrawals';
+            const container = document.getElementById('dataContainer');
+            container.innerHTML = `<div class="table-container"><div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>`;
+
+            try {
+                // 🔥 FIXED: Table name withdraw_requests
+                const { data, error } = await supabaseClient.from('withdraw_requests').select('*').ilike('status', 'pending');
+                if (error) throw error;
+                if (!data || !data.length) { container.innerHTML = `<div class="table-container"><p style="color:var(--text-muted);padding:1rem">No pending requests found.</p></div>`; return; }
+
+                const uids = [...new Set(data.map(w => w.user_id || w.uid).filter(Boolean))];
+                const userMap = await fetchUserDetailsSafe(uids);
+                
+                let tableHTML = '<div class="table-container"><table><thead><tr><th>Full Name</th><th>Amount (₹)</th><th>UPI ID</th><th>Requested At</th><th>Action</th></tr></thead><tbody>';
+
+                data.forEach(w => {
+                    const uid = w.user_id || w.uid;
+                    const time = w.created_at ? new Date(w.created_at).toLocaleString() : '-';
+                    const safeUpi = encodeURIComponent(w.upi_id || 'Not Provided');
+                    const actionBtn = `<button class="btn-approve" onclick="openWithdrawModal('${w.id}', '${w.amount}', '${safeUpi}')">Pay</button>`;
+                    tableHTML += `<tr><td>${userMap[uid]?.fullName || 'Unknown'}</td><td style="color:var(--neon-blue); font-weight:bold;">₹${w.amount}</td><td>${w.upi_id || '-'}</td><td>${time}</td><td>${actionBtn}</td></tr>`;
+                });
+                container.innerHTML = tableHTML + '</tbody></table></div>';
+            } catch (err) { container.innerHTML = `<p style="color:#ff4d4d;">Error: ${err.message}</p>`; }
+        }
+
+        window.openWithdrawModal = function(id, amount, encodedUpi) {
+            const upi = decodeURIComponent(encodedUpi);
+            const overlay = document.createElement('div'); overlay.className = 'modal-overlay'; overlay.id = 'withdrawModal';
+            overlay.innerHTML = `
+                <div class="modal-box">
+                    <h3><i class="fa-solid fa-money-bill-wave"></i> Process Payment</h3>
+                    <div style="background: rgba(0, 212, 255, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--neon-blue);">
+                        <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom: 5px;">Amount to Pay:</p>
+                        <h2 style="color:var(--neon-blue); margin-bottom: 10px;">₹${amount}</h2>
+                        <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom: 5px;">User UPI ID:</p>
+                        <h3 style="color:var(--text-main); font-weight: 500; word-break: break-all;">${upi}</h3>
+                    </div>
+                    <div style="margin-top:10px;"><label>Enter Transaction / UTR ID</label><input type="text" id="withdrawTxnId" placeholder="e.g. 312345678901" style="font-size: 1.1rem; padding: 12px;"></div>
+                    <div class="modal-actions" style="margin-top: 20px;">
+                        <button class="btn-cancel" onclick="document.getElementById('withdrawModal').remove()">Cancel</button>
+                        <button class="btn-approve" id="btnConfirmPay" onclick="confirmWithdraw('${id}')" style="padding: 8px 24px; font-size: 1rem;"><i class="fa-solid fa-check-double"></i> Paid</button>
+                    </div>
+                </div>`;
+            document.body.appendChild(overlay);
+        }
+
+        window.confirmWithdraw = async function(id) {
+            const txnId = document.getElementById('withdrawTxnId').value.trim();
+            if(!txnId) { alert("Please enter Transaction ID"); return; }
+            
+            const btn = document.getElementById('btnConfirmPay'); btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...'; btn.disabled = true;
+
+            try {
+                // 🔥 FIXED: Table name withdraw_requests
+                const { error } = await supabaseClient.from('withdraw_requests').update({ status: 'success', transaction_id: txnId, processed_at: new Date().toISOString() }).eq('id', id);
+                if (error) {
+                    const fallback = await supabaseClient.from('withdraw_requests').update({ status: 'success', transaction_id: txnId }).eq('id', id);
+                    if(fallback.error) throw fallback.error;
+                }
+                document.getElementById('withdrawModal').remove(); showWithdrawals(document.getElementById('menu-withdraw')); 
+            } catch (err) { alert("Error updating payment: " + err.message); btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Paid'; btn.disabled = false; }
+        }
+
+        // 🔥 FIXED: Transactions Log - Using withdraw_requests
+        window.showTransactions = async function(el) {
+            if(el) setMenuActive(el);
+            document.getElementById('pageTitle').innerHTML = '<i class="fa-solid fa-receipt"></i> Transactions Log';
+            const container = document.getElementById('dataContainer');
+            container.innerHTML = `<div class="table-container"><div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>`;
+
+            try {
+                // 🔥 FIXED: Fetch where status is NOT 'pending' from withdraw_requests
+                const { data, error } = await supabaseClient.from('withdraw_requests').select('*').neq('status', 'pending');
+                if (error) throw error;
+                if (!data || !data.length) { container.innerHTML = `<div class="table-container"><p style="color:var(--text-muted);padding:1rem">No completed transactions found.</p></div>`; return; }
+
+                const uids = [...new Set(data.map(w => w.user_id || w.uid).filter(Boolean))];
+                const userMap = await fetchUserDetailsSafe(uids);
+                
+                let tableHTML = '<div class="table-container"><table><thead><tr><th>Full Name</th><th>Amount (₹)</th><th>UPI ID</th><th>Requested At</th><th>Paid At</th><th>Txn ID</th><th>Status</th></tr></thead><tbody>';
+
+                data.forEach(w => {
+                    const uid = w.user_id || w.uid;
+                    const reqTime = w.created_at ? new Date(w.created_at).toLocaleString() : '-';
+                    const paidTime = w.processed_at ? new Date(w.processed_at).toLocaleString() : '-';
+                    let st = (w.status || '').toLowerCase();
+                    let statusBadge = (st === 'success' || st === 'paid') ? `<span class="badge badge-approved">Success</span>` : (st === 'rejected' ? `<span class="badge badge-rejected">Rejected</span>` : `<span class="badge badge-pending">${st}</span>`);
+                    tableHTML += `<tr><td>${userMap[uid]?.fullName || 'Unknown'}</td><td style="color:var(--neon-blue); font-weight:bold;">₹${w.amount}</td><td>${w.upi_id || '-'}</td><td style="font-size:0.85rem;">${reqTime}</td><td style="color:#00E676; font-weight:500; font-size:0.85rem;">${paidTime}</td><td>${w.transaction_id || '-'}</td><td>${statusBadge}</td></tr>`;
+                });
+                container.innerHTML = tableHTML + '</tbody></table></div>';
+            } catch (err) { container.innerHTML = `<p style="color:#ff4d4d;">Error: ${err.message}</p>`; }
+        }
+
+        // ==========================================
+        // JAVASCRIPT: GIFTS & BANNERS
+        // ==========================================
+        window.showBanners = async function(el) {
+            setMenuActive(el); document.getElementById('pageTitle').innerHTML = '<i class="fa-solid fa-images"></i> App Banners';
+            const container = document.getElementById('dataContainer'); container.innerHTML = `<div class="loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading banners...</div>`;
+
+            const { data, error } = await supabaseClient.from('admin_banners').select('*');
+            if (error) { container.innerHTML = `<p style="color:#ff4d4d; padding:1rem;">Error: ${error.message}</p>`; return; }
+
+            const maleBanners = data.filter(b => b.target_audience === 'male');
+            const femalePreBanners = data.filter(b => b.target_audience === 'female_no_access');
+            const femaleHostBanners = data.filter(b => b.target_audience === 'female_access');
+
+            container.innerHTML = `
+                <div style="margin-bottom: 30px; background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--glass-border);">
+                    <h3 style="margin-bottom: 20px; color: var(--neon-blue);"><i class="fa-solid fa-mars"></i> Male Dashboard Banners</h3>
+                    <div class="gifts-grid">${renderBannerCards(maleBanners)}<div class="gift-card add-new-card" onclick="openAddBannerModal('male')"><i class="fa-solid fa-circle-plus" style="font-size: 2.5rem; color: var(--neon-blue); margin-bottom: 10px;"></i><h3 style="color:var(--text-muted)">Add New</h3></div></div>
+                </div>
+                <div style="margin-bottom: 30px; background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--glass-border);">
+                    <h3 style="margin-bottom: 20px; color: var(--neon-pink);"><i class="fa-solid fa-venus"></i> Female Pre-Hosting</h3>
+                    <div class="gifts-grid">${renderBannerCards(femalePreBanners)}<div class="gift-card add-new-card" onclick="openAddBannerModal('female_no_access')"><i class="fa-solid fa-circle-plus" style="font-size: 2.5rem; color: var(--neon-pink); margin-bottom: 10px;"></i><h3 style="color:var(--text-muted)">Add New</h3></div></div>
+                </div>
+                <div style="background: var(--glass-bg); padding: 1.5rem; border-radius: 16px; border: 1px solid var(--glass-border);">
+                    <h3 style="margin-bottom: 20px; color: var(--neon-purple);"><i class="fa-solid fa-crown"></i> Female Approved Hosts</h3>
+                    <div class="gifts-grid">${renderBannerCards(femaleHostBanners)}<div class="gift-card add-new-card" onclick="openAddBannerModal('female_access')"><i class="fa-solid fa-circle-plus" style="font-size: 2.5rem; color: var(--neon-purple); margin-bottom: 10px;"></i><h3 style="color:var(--text-muted)">Add New</h3></div></div>
+                </div>
+            `;
+        }
+
+        function renderBannerCards(banners) {
+            return banners.map(b => `<div class="gift-card banner-card" style="width: 100%;"><img src="${b.image_url}"><h3 style="font-size: 1rem; margin-top: 10px;">${b.name || 'Banner'}</h3><div style="display:flex; width: 100%; margin-top:10px;"><button class="btn-block" style="flex:1;" onclick="deleteBanner('${b.id}')"><i class="fa-solid fa-trash"></i> Delete</button></div></div>`).join('');
+        }
+
+        window.openAddBannerModal = function(target) {
+            const overlay = document.createElement('div'); overlay.className = 'modal-overlay'; overlay.id = 'addBannerModal';
+            overlay.innerHTML = `<div class="modal-box"><h3><i class="fa-regular fa-image"></i> Add Banner</h3><input type="hidden" id="bannerTarget" value="${target}"><div><label>Banner Name</label><input type="text" id="bannerName" placeholder="Name"></div><div><label>Link (Optional)</label><input type="text" id="bannerLink" placeholder="URL"></div><div><label>Upload Image</label><input type="file" id="bannerImage" accept="image/*"></div><div class="modal-actions"><button class="btn-cancel" onclick="document.getElementById('addBannerModal').remove()">Cancel</button><button class="btn-approve" id="btnUploadBanner" onclick="uploadBanner()">Upload</button></div></div>`;
+            document.body.appendChild(overlay);
+        }
+
+        window.uploadBanner = async function() {
+            const target = document.getElementById('bannerTarget').value; const name = document.getElementById('bannerName').value.trim(); const link = document.getElementById('bannerLink').value.trim(); const fileInput = document.getElementById('bannerImage');
+            if (!name || !fileInput.files.length) { alert("Name and Image required."); return; }
+            
+            const btn = document.getElementById('btnUploadBanner'); btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...'; btn.disabled = true;
+            try {
+                const file = fileInput.files[0]; const fileName = `${Date.now()}_${file.name}`;
+                const { error: uploadError } = await supabaseClient.storage.from('banners').upload(fileName, file);
+                if (uploadError) throw uploadError;
+                const imageUrl = supabaseClient.storage.from('banners').getPublicUrl(fileName).data.publicUrl;
+                
+                await supabaseClient.from('admin_banners').insert([{ target_audience: target, name: name, link_url: link, image_url: imageUrl, is_active: true }]);
+                document.getElementById('addBannerModal').remove(); showBanners();
+            } catch (e) { alert(e.message); btn.innerHTML = 'Upload'; btn.disabled = false; }
+        }
+
+        window.deleteBanner = async function(id) {
+            if(!confirm("Delete this banner?")) return;
+            await supabaseClient.from('admin_banners').delete().eq('id', id); showBanners();
+        }
+
+        window.showCallGifts = async function(el) {
+            if(el) setMenuActive(el); document.getElementById('pageTitle').innerHTML = '<i class="fa-solid fa-gift"></i> Call Gifts';
+            const container = document.getElementById('dataContainer');
+            container.innerHTML = `<div style="display:flex; justify-content:flex-end; margin-bottom: 1.5rem;"><button class="btn-approve" onclick="openAddGiftModal()"><i class="fa-solid fa-plus"></i> Add Gift</button></div><div class="gifts-grid" id="giftsGrid"><div class="loading" style="grid-column: 1/-1;"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading...</div></div>`;
+            const { data, error } = await supabaseClient.from('gifts').select('*');
+            const grid = document.getElementById('giftsGrid');
+            if (error || !data.length) { grid.innerHTML = `<p style="color:var(--text-muted); grid-column: 1/-1;">No gifts found.</p>`; return; }
+            grid.innerHTML = data.map(gift => `<div class="gift-card"><img src="${gift.image_url || 'https://via.placeholder.com/100'}"><h3>${gift.name}</h3><p class="price">${gift.price} Coins</p>${gift.discount_price > 0 ? `<p class="discount">${gift.discount_price} Coins</p>` : '<p style="color:transparent;">.</p>'}<div style="display:flex; gap:10px; width: 100%; margin-top:10px;"><button class="btn-edit" style="flex:1;" onclick="openEditGiftModal('${gift.id}', '${encodeURIComponent(gift.name)}', ${gift.price}, ${gift.discount_price}, '${encodeURIComponent(gift.image_url)}')"><i class="fa-solid fa-pen"></i></button><button class="btn-block" style="flex:1;" onclick="deleteGift('${gift.id}')"><i class="fa-solid fa-trash"></i></button></div></div>`).join('');
+        }
+
+        window.openAddGiftModal = function() {
+            const overlay = document.createElement('div'); overlay.className = 'modal-overlay'; overlay.id = 'addGiftModal';
+            overlay.innerHTML = `<div class="modal-box"><h3>Add Gift</h3><div><label>Name</label><input type="text" id="giftName"></div><div style="display:flex; gap:10px;"><div style="flex:1"><label>Price</label><input type="number" id="giftPrice"></div><div style="flex:1"><label>Discount</label><input type="number" id="giftDiscount" value="0"></div></div><div><label>Image</label><input type="file" id="giftImage" accept="image/*"></div><div class="modal-actions"><button class="btn-cancel" onclick="document.getElementById('addGiftModal').remove()">Cancel</button><button class="btn-approve" id="btnUploadGift" onclick="uploadGift()">Save</button></div></div>`;
+            document.body.appendChild(overlay);
+        }
+
+        window.uploadGift = async function() {
+            const name = document.getElementById('giftName').value.trim(); const price = parseInt(document.getElementById('giftPrice').value); const discount = parseInt(document.getElementById('giftDiscount').value) || 0; const fileInput = document.getElementById('giftImage');
+            if (!name || isNaN(price) || !fileInput.files.length) { alert("Fill all fields."); return; }
+            const file = fileInput.files[0]; const btn = document.getElementById('btnUploadGift'); btn.innerHTML = 'Saving...'; btn.disabled = true;
+            try {
+                const fileName = `${Date.now()}_${file.name}`;
+                await supabaseClient.storage.from('gift_images').upload(fileName, file);
+                const imageUrl = supabaseClient.storage.from('gift_images').getPublicUrl(fileName).data.publicUrl;
+                await supabaseClient.from('gifts').insert([{ name, price, discount_price: discount, image_url: imageUrl }]);
+                document.getElementById('addGiftModal').remove(); showCallGifts();
+            } catch (e) { alert(e.message); btn.innerHTML = 'Save'; btn.disabled = false; }
+        }
+
+        window.openEditGiftModal = function(id, encodedName, price, discount, encodedImageUrl) {
+            const name = decodeURIComponent(encodedName); const imageUrl = decodeURIComponent(encodedImageUrl);
+            const overlay = document.createElement('div'); overlay.className = 'modal-overlay'; overlay.id = 'editGiftModal';
+            overlay.innerHTML = `<div class="modal-box"><h3>Edit Gift</h3><div><label>Name</label><input type="text" id="editGiftName" value="${name}"></div><div style="display:flex; gap:10px;"><div style="flex:1"><label>Price</label><input type="number" id="editGiftPrice" value="${price}"></div><div style="flex:1"><label>Discount</label><input type="number" id="editGiftDiscount" value="${discount}"></div></div><div><label>Update Image</label><input type="file" id="editGiftImage" accept="image/*"></div><div class="modal-actions"><button class="btn-cancel" onclick="document.getElementById('editGiftModal').remove()">Cancel</button><button class="btn-edit" id="btnSaveEditedGift" onclick="saveEditedGift('${id}', '${encodeURIComponent(imageUrl)}')">Save</button></div></div>`;
+            document.body.appendChild(overlay);
+        }
+
+        window.saveEditedGift = async function(id, currentUrl) {
+            const name = document.getElementById('editGiftName').value.trim(); const price = parseInt(document.getElementById('editGiftPrice').value); const discount = parseInt(document.getElementById('editGiftDiscount').value) || 0; const fileInput = document.getElementById('editGiftImage');
+            let imageUrl = decodeURIComponent(currentUrl); const btn = document.getElementById('btnSaveEditedGift'); btn.innerHTML = 'Saving...'; btn.disabled = true;
+            try {
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0]; const fileName = `${Date.now()}_${file.name}`;
+                    await supabaseClient.storage.from('gift_images').upload(fileName, file);
+                    imageUrl = supabaseClient.storage.from('gift_images').getPublicUrl(fileName).data.publicUrl;
+                }
+                await supabaseClient.from('gifts').update({ name, price, discount_price: discount, image_url: imageUrl }).eq('id', id);
+                document.getElementById('editGiftModal').remove(); showCallGifts();
+            } catch (e) { alert(e.message); btn.innerHTML = 'Save'; btn.disabled = false; }
+        }
+
+        window.deleteGift = async function(id) { if(!confirm("Delete this gift?")) return; await supabaseClient.from('gifts').delete().eq('id', id); showCallGifts(); }
+
+        // ==========================================
+        // JAVASCRIPT: SETTINGS & OTHER TABLES
+        // ==========================================
+        window.showSettingsTable = async function(tableName, title, el) {
+            setMenuActive(el); document.getElementById('pageTitle').innerHTML = title;
+            const container = document.getElementById('dataContainer'); container.innerHTML = `<div class="table-container"><div class="loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading...</div></div>`;
+            
+            if (tableName === 'delete_requests') {
+                let data = null;
+                try { const response = await supabaseClient.from(tableName).select('*'); data = response.data; } catch(e) { }
+                if (!data || !data.length) { container.innerHTML = `<div class="table-container"><p style="color:var(--text-muted);padding:1rem">No records.</p></div>`; return; }
+                const uids = data.map(r => r.uid || r.user_id || r.user_uid).filter(Boolean);
+                const userDetailsMap = await fetchUserDetailsSafe([...new Set(uids)]);
+                const mappedData = data.map(r => {
+                    const uid = r.uid || r.user_id || r.user_uid;
+                    return { id: r.id, mobile: userDetailsMap[uid]?.mobile || '-', fullName: userDetailsMap[uid]?.fullName || '-', status: r.status, created_at: r.created_at, uid: uid };
+                });
+                renderDeleteRequestsTable(mappedData);
+            } else { container.innerHTML = `<div class="table-container"><p style="color:var(--text-muted);padding:1rem">Feature coming soon.</p></div>`; }
+        }
+
+        function renderDeleteRequestsTable(dataArray) {
+            const container = document.getElementById('dataContainer');
+            let tableHTML = '<div class="table-container"><table><thead><tr><th>Mobile</th><th>Full Name</th><th>Status</th><th>Requested At</th><th>Action</th></tr></thead><tbody>';
+            dataArray.forEach(row => {
+                const time = row.created_at ? new Date(row.created_at).toLocaleString() : '-';
+                const actionButton = row.status === 'approved' ? `<span class="badge badge-approved">Processed</span>` : `<button class="btn-block" onclick="approveDeleteRequest('${row.id}', '${row.uid}')">Approve & Delete</button>`;
+                tableHTML += `<tr><td>${row.mobile}</td><td>${row.fullName}</td><td>${row.status}</td><td>${time}</td><td>${actionButton}</td></tr>`;
+            });
+            tableHTML += '</tbody></table></div>';
+            container.innerHTML = tableHTML;
+        }
+
+        window.approveDeleteRequest = async function(id, uid) {
+            if (!confirm('Permanently delete this user and ALL their data?')) return;
+            const btn = event.target; const originalText = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Deleting...'; btn.disabled = true;
+            try {
+                await Promise.allSettled([
+                    supabaseClient.from('withdraw_requests').delete().eq('user_id', uid), supabaseClient.from('call_requests').delete().eq('caller_id', uid),
+                    supabaseClient.from('call_requests').delete().eq('receiver_id', uid), supabaseClient.from('call_gifts').delete().eq('sender_id', uid),
+                    supabaseClient.from('call_gifts').delete().eq('receiver_id', uid), supabaseClient.from('follows').delete().eq('follower_id', uid),
+                    supabaseClient.from('follows').delete().eq('following_id', uid), supabaseClient.from('verifications').delete().eq('uid', uid)
+                ]);
+                const { error: delErr } = await supabaseClient.from('register_user').delete().eq('uid', uid);
+                if (delErr) throw delErr;
+                await supabaseClient.from('delete_requests').update({ status: 'approved' }).eq('id', id);
+                alert('Account successfully deleted!');
+                showSettingsTable('delete_requests', 'Delete Requests', document.getElementById('menu-delete-requests'));
+            } catch (err) { alert("Delete Failed! Error: " + err.message); btn.innerHTML = originalText; btn.disabled = false; }
+        }
+
+        window.handleSearch = function() { alert(`Searching for "${document.getElementById('searchInput').value}"...`); }
+
+        // Start App
+        window.onload = showHome;
+    </script>
+</body>
+</html>
